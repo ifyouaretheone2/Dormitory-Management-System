@@ -44,7 +44,13 @@ public class DormitoryService {
     }
 
     public boolean removeDormitory(Long id) {
-        students.removeIf(s -> id.equals(s.getDormitoryId()));
+        students.removeIf(s -> {
+            if (id.equals(s.getDormitoryId())) {
+                lateOutRecords.removeIf(r -> s.getId().equals(r.getStudentId()));
+                return true;
+            }
+            return false;
+        });
         repairs.removeIf(r -> id.equals(r.getDormitoryId()));
         return dormitories.removeIf(d -> id.equals(d.getId()));
     }
@@ -60,6 +66,7 @@ public class DormitoryService {
     }
 
     public boolean removeStudent(Long id) {
+        lateOutRecords.removeIf(r -> id.equals(r.getStudentId()));
         return students.removeIf(s -> id.equals(s.getId()));
     }
 
