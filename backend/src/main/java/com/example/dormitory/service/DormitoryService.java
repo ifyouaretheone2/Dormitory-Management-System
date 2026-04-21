@@ -1,6 +1,7 @@
 package com.example.dormitory.service;
 
 import com.example.dormitory.model.Dormitory;
+import com.example.dormitory.model.LateOutRecord;
 import com.example.dormitory.model.Repair;
 import com.example.dormitory.model.Student;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,12 @@ public class DormitoryService {
     private final List<Dormitory> dormitories = new ArrayList<>();
     private final List<Student> students = new ArrayList<>();
     private final List<Repair> repairs = new ArrayList<>();
+    private final List<LateOutRecord> lateOutRecords = new ArrayList<>();
 
     private final AtomicLong dormId = new AtomicLong(3);
     private final AtomicLong studentId = new AtomicLong(3);
     private final AtomicLong repairId = new AtomicLong(2);
+    private final AtomicLong recordId = new AtomicLong(1);
 
     public DormitoryService() {
         dormitories.add(new Dormitory(1L, "A栋", "101", 6));
@@ -75,6 +78,29 @@ public class DormitoryService {
         for (Repair repair : repairs) {
             if (id.equals(repair.getId())) {
                 repair.setStatus(status);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<LateOutRecord> listLateOutRecords() {
+        return lateOutRecords;
+    }
+
+    public LateOutRecord addLateOutRecord(LateOutRecord record) {
+        record.setId(recordId.getAndIncrement());
+        if (record.getIsCleared() == null) {
+            record.setIsCleared(false);
+        }
+        lateOutRecords.add(record);
+        return record;
+    }
+
+    public boolean updateLateOutRecordClearStatus(Long id, Boolean isCleared) {
+        for (LateOutRecord record : lateOutRecords) {
+            if (id.equals(record.getId())) {
+                record.setIsCleared(isCleared);
                 return true;
             }
         }

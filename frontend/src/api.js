@@ -28,5 +28,9 @@ export const api = {
 
   listRepairs: () => request("/repairs"),
   addRepair: (data) => request("/repairs", { method: "POST", body: JSON.stringify(data) }),
-  updateRepairStatus: (id, status) => request(`/repairs/${id}`, { method: "PATCH", body: JSON.stringify({ status }) })
+  updateRepairStatus: (id, status) => request(`/repairs/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+
+  listLateOutRecords: () => request("/late-out-records"),
+  addLateOutRecord: (data) => request("/late-out-records", { method: "POST", body: JSON.stringify(data) }),
+  updateLateOutRecordClearStatus: (id, isCleared) => request(`/late-out-records/${id}`, { method: "PATCH", body: JSON.stringify({ isCleared }) })
 };
