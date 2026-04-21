@@ -103,6 +103,52 @@
         </tbody>
       </table>
     </section>
+
+    <section class="panel">
+      <h2>晚归/外出登记</h2>
+      <div class="row">
+        <select v-model.number="recordForm.studentId">
+          <option :value="null">选择学生</option>
+          <option v-for="s in students" :key="s.id" :value="s.id">
+            {{ s.name }} ({{ s.studentNo }})
+          </option>
+        </select>
+        <select v-model="recordForm.type">
+          <option value="晚归">晚归</option>
+          <option value="外出">外出</option>
+        </select>
+        <input v-model="recordForm.recordTime" type="datetime-local" placeholder="时间" />
+        <input v-model="recordForm.reason" placeholder="原因" />
+        <button @click="createLateOutRecord">新增登记</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>学生</th>
+            <th>类型</th>
+            <th>时间</th>
+            <th>原因</th>
+            <th>是否销假</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in lateOutRecords" :key="r.id">
+            <td>{{ r.id }}</td>
+            <td>{{ studentLabel(r.studentId) }}</td>
+            <td>{{ r.type }}</td>
+            <td>{{ r.recordTime }}</td>
+            <td>{{ r.reason }}</td>
+            <td>{{ r.isCleared ? "已销假" : "未销假" }}</td>
+            <td>
+              <button v-if="!r.isCleared" @click="clearRecord(r.id)">销假</button>
+              <span v-else class="text-secondary">已处理</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </div>
 </template>
 
@@ -113,20 +159,28 @@ import { api } from "./api";
 const dormitories = ref([]);
 const students = ref([]);
 const repairs = ref([]);
+const lateOutRecords = ref([]);
 
 const dormForm = reactive({ building: "", roomNo: "", capacity: 6 });
 const studentForm = reactive({ name: "", studentNo: "", dormitoryId: null });
 const repairForm = reactive({ dormitoryId: null, item: "" });
+const recordForm = reactive({ studentId: null, type: "晚归", recordTime: "", reason: "" });
 
 function dormLabel(id) {
   const dorm = dormitories.value.find((d) => d.id === id);
   return dorm ? `${dorm.building}-${dorm.roomNo}` : "未知寝室";
 }
 
+function studentLabel(id) {
+  const student = students.value.find((s) => s.id === id);
+  return student ? `${student.name} (${student.studentNo})` : "未知学生";
+}
+
 async function refreshAll() {
   dormitories.value = await api.listDormitories();
   students.value = await api.listStudents();
   repairs.value = await api.listRepairs();
+  lateOutRecords.value = await api.listLateOutRecords();
 }
 
 async function createDormitory() {
@@ -167,6 +221,21 @@ async function createRepair() {
 
 async function setRepairDone(id) {
   await api.updateRepairStatus(id, "已完成");
+  await refreshAll();
+}
+
+async function createLateOutRecord() {
+  if (!recordForm.studentId || !recordForm.reason || !recordForm.recordTime) return;
+  await api.addLateOutRecord({ ...recordForm });
+  recordForm.studentId = null;
+  recordForm.type = "晚归";
+  recordForm.recordTime = "";
+  recordForm.reason = "";
+  await refreshAll();
+}
+
+async function clearRecord(id) {
+  await api.updateLateOutRecordClearStatus(id, true);
   await refreshAll();
 }
 

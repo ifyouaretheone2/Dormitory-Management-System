@@ -1,6 +1,7 @@
 package com.example.dormitory.controller;
 
 import com.example.dormitory.model.Dormitory;
+import com.example.dormitory.model.LateOutRecord;
 import com.example.dormitory.model.Repair;
 import com.example.dormitory.model.Student;
 import com.example.dormitory.service.DormitoryService;
@@ -64,6 +65,24 @@ public class DormitoryController {
     public ResponseEntity<Void> updateRepairStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
         String status = payload.getOrDefault("status", "待处理");
         return dormitoryService.updateRepairStatus(id, status)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/late-out-records")
+    public List<LateOutRecord> listLateOutRecords() {
+        return dormitoryService.listLateOutRecords();
+    }
+
+    @PostMapping("/late-out-records")
+    public LateOutRecord addLateOutRecord(@RequestBody LateOutRecord record) {
+        return dormitoryService.addLateOutRecord(record);
+    }
+
+    @PatchMapping("/late-out-records/{id}")
+    public ResponseEntity<Void> updateLateOutRecordClearStatus(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
+        Boolean isCleared = payload.getOrDefault("isCleared", false);
+        return dormitoryService.updateLateOutRecordClearStatus(id, isCleared)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
     }
